@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>Learning Tracker</h1>
+
+  {% for msg in get_flashed_messages() %}<p class="flash">{{ msg }}</p>{% endfor %}
+
+  <section class="card">
+    <h2>Log a session</h2>
+    <form method="post" action="{{ url_for('add') }}" class="grid">
+      <label>Date <input type="date" name="day" value="{{ today }}"></label>
+      <label>Week <input type="number" name="week" min="1" value="{{ week or 1 }}" required></label>
+      <label>Topic <input name="topic" placeholder="e.g. Day 2 - loops" required></label>
+      <label>Minutes <input type="number" name="minutes" min="1" value="60" required></label>
+      <label class="wide">Notes <textarea name="notes" rows="2"></textarea></label>
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Weekly summary</h2>
+    {% if summary %}
+    <table>
+      <tr><th>Week</th><th>Sessions</th><th>Hours</th><th>Done</th></tr>
+      {% for s in summary %}
+      <tr>
+        <td><a href="{{ url_for('index', week=s.week) }}">Week {{ s.week }}</a></td>
+        <td>{{ s.n }}</td><td>{{ '%.1f'|format(s.mins / 60) }}</td><td>{{ s.done }}/{{ s.n }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">No sessions yet.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Sessions {% if week %}— Week {{ week }} <a href="{{ url_for('index') }}" class="muted">(show all)</a>{% endif %}</h2>
+    <ul class="sessions">
+      {% for s in sessions %}
+      <li class="{{ 'done' if s.done }}">
+        <form method="post" action="{{ url_for('toggle', sid=s.id) }}">
+          <button class="check" title="Toggle done">{{ '✔' if s.done else '○' }}</button>
+        </form>
+        <div class="body">
+          <strong>{{ s.topic }}</strong>
+          <span class="muted">{{ s.day }} · Week {{ s.week }} · {{ s.minutes }} min</span>
+          {% if s.notes %}<p>{{ s.notes }}</p>{% endif %}
+        </div>
+        <form method="post" action="{{ url_for('delete', sid=s.id) }}">
+          <button class="del" title="Delete">✕</button>
+        </form>
+      </li>
+      {% else %}
+      <li class="muted">Nothing logged{% if week %} for this week{% endif %}.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
+</body>
+</html>
